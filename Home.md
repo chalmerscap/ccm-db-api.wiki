@@ -6,7 +6,7 @@ The `Borsdata` class contains functions for retrieving data from Börsdata's dat
 
 ## Guldgruvan
 ```import ccm_db_api as api_utils```  
-```guldgruvan = api_utils.Guldgruvan(key)```
+```guldgruvan = api_utils.Guldgruvan(key = '*****************')```
 
 The `Guldgruvan` class contains functions for retrieving data from CCM's database. This requires an api key.  
 
