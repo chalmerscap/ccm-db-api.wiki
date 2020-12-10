@@ -1,5 +1,3 @@
-### Available functions:
-
 #### Retrieving data:
 * ```instruments()``` 
 Returns a dataframe with all available instruments and their metadata <br><br>
