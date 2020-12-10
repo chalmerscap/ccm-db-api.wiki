@@ -4,7 +4,7 @@
 #### conda
 ```conda install pip```	(probably unnecessary)
 
-If using a conda environment, navigate to the environment's `Scripts` dir (with cd). The `envs` dir is located in the main conda dir.
+If using a conda environment, navigate to the environment's `Scripts` dir (with cd) in order to use pip inside the environment. The `envs` dir is located in the main conda dir.
 
 ```...\envs\env_name\Scripts\>```
 
