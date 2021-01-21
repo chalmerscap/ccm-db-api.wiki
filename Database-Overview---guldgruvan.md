@@ -1,19 +1,26 @@
 # Database structure
+This section explains the overall design of the database, including triggers and dependencies between the different parts.
+Assuming no major changes are done to the database structure, this section should stay relatively constant.
 
 ## Borsdata Database Part
 
 ## Currencies Database Part
 
 ## Portfolio Database Part
-All holdings and transactions are in SEK
+This part of the database is designed to handle and store transactions made by CCM. All price data in this part of the database is in SEK. Each transaction is done within a portfolio, which needs to be manually inserted into the Portfolios table, either by a direct SQL query or through the API. By default, creation of a new portfolio, will trigger the insertion of a new row into the Holdings table representing the cash available in that portfolio. The initial amount of cash is 0 SEK. This initial value can, at the moment, only be changed through direct SQL query. Note that the amount of cash in a given portfolio is changed by changing the number of shares in the cash holding for that portfolio, where each share has a default value of 0.001 SEK. 
 
+Moreover, when a transaction is inserted into the Transactions table shares will flow out of or in to the cash holding of the concerned portfolio. Note that there is currently no error thrown when the cash holding becomes negative. 
+
+Concerning the holdings of the other instruments: when a new transaction is added to database and there is no open holding of the concerned instrument in the given portfolio a new holding is automatically created of that instrument. If shares are then sold or bought of this instrument the corresponding  holding's number of share are updated together with its start price which is re-weighted. If all shares of a given instrument in a given portfolio are sold the holding is closed, which is done by setting `endDate` to not `Nan`, and adding an end price.
+
+### Tables
 This part of the database consists of the following tables:
-- `Holdings` - Each row defines an active holding. This table is not to be manipulated directly. Instead it is manipulated by the triggers defined in the `Transactions` table. 
-- `Portfolios` - Each row defines a very basic portfolio. This table can be edited directly. Upon insert a new row will be inserted into `Holdings` representing the free cash in the portfolio. The identification of the cash holding for each portfolio is done through the relation: `holdingId = -portfolioId`. The amout of cash in the portfolio needs to be set by editing the quantity of this holding, note that the resolution is 0.001SEK.
-- `PortfoliosUpdateLog` - Each row concerns some data related to the update of this part of the database. This table should not be edited manually unless debugg work is done, and if so be diligent since update script depends on this table.
-- `Transactions` - Each row defines a transaction. If shares of an instrument are bought a new entry in the `Holdings` table will be created. If we are currently holding the instrument that is bought the `startPrice` will be recalculated as the weighted avrage. If shares are sold `quantity` is decresed by that amount and the value of the transaction added to the cash holding for corresponding portfolio. If all stocks are sold the same course of actions is triggered but the `endDate` is update to `transactionDate` of the transaction. If a new transaction is added buying shares of an already owned, but sold, instrument, a new row in `Holdings` will be inserted.
+- __Holdings__ - Each row defines an active holding. This table is not to be manipulated directly (given that is is not holding of cash instrument). Instead it is manipulated by the triggers defined in the Transactions table. 
+- __Portfolios__ - Each row defines a portfolio. This table can be edited directly. Upon insert a new row will be inserted into Holdings representing the free cash in the portfolio. The identification of the cash holding for each portfolio is done through the relation: `holdingId = -portfolioId`. The amount of cash in the portfolio needs to be set by editing the quantity of this holding, note that the resolution is 0.001 SEK.
+- __PortfoliosUpdateLog__ - Each row concerns some data related to the update of this part of the database. This table should not be edited manually unless debugging work is being done, and if so, be diligent since the update script depends on this table.
+- __Transactions__ - Each row defines a transaction. If shares of an instrument are bought a new entry in the Holdings table will be created. If we are currently holding the instrument that is bought the `startPrice` will be recalculated as the weighted average. If shares are sold `quantity` is decreased by that amount and the value of the transaction added to the cash holding for corresponding portfolio. If all stocks are sold the same course of actions is triggered but the `endDate` is update to `transactionDate` of the transaction. If a new transaction is added buying shares of an already owned, but sold, instrument, a new row in `Holdings` will be inserted.
 
-This part of the database is designed to handle and store transactions made by CCM. Each transaction is done within a portfolio, which needs to be manually inserted into the `Portfolios` table. By default this will trigger the insertion of a row in the `Holdings` table representing the cash available. The amout of cash does however need to be set manually. When a share of an instrument is then bought or sold cash will flow in and out of this holding. Note that there does not currently exist any functionality that forbid overdraft of the cash holding.
+
 
 # Available Data in Database
 ## Holdings Table
