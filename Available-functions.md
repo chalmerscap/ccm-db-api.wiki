@@ -5,7 +5,7 @@ Returns a dataframe with all available instruments and their metadata <br><br>
 Returns a dataframe with daily price data for a ticker 
 	* ```instrument``` [string, yahoo ticker]
 	* ```first``` [string, format ```'YYYY-MM-DD'```] First date of prices, omitting this returns data from first available date
-	* ```last``` [string, format ```'YYYY-MM-DD'```] Last date of prices, ommitting this returns data until last available date<br><br>
+	* ```last``` [string, format ```'YYYY-MM-DD'```] Last date of prices, omitting this returns data until last available date<br><br>
 * ```report_year(instrument, year)```
 Returns a dataframe with figures from an annual report
 	* ```instrument``` [string, yahoo ticker] 
