@@ -1,40 +1,55 @@
+This document is an in-depth description of the guldgruvan MySQL database.
+
 # Database structure
-This section explains the overall design of the database, including triggers and dependencies between the different parts.
+This section explains the overall design of the database, including triggers and dependencies between the different tables.
 Assuming no major changes are done to the database structure, this section should stay relatively constant.
+
+The database is divided into sections, or parts. Each part contains its own type of data and has an independent data source. Although the parts have different types of information and different data sources they are dependent on one another.
+
+guldgruvan is currently composed by three different parts
+1. The **Börsdata** part,
+2. The **Currency** part,
+3. The **Portfolio** part.
 
 ## Börsdata Database Part
 This part of the database is designed to store all available data from [Börsdata](https://borsdata.se/), and some non-Nordic instruments.
-The reason for non-Nordic instruments being present is that the entries in the Holdings table has a foreign key constraint on the instruments table and that some transactions are of non-Nordic instruments.
+The reason for non-Nordic instruments being present is that the entries in the Holdings and Transactions tables have a foreign key constraint on the instruments table, i.e. by letting non-Nordic instruments reside in the instruments table we can make transactions with non-Nordic instruments. Do however note that any information about these non-Nordic instruments is not stored in guldgruvan.
 
 ### Tables and triggers
-The following list is of the tables in the börsdata part of the database. The behavior and usage of each table is also described, this includes triggers.
-- __instruments__ - 
-- __Splits__ -
-- __Prices__ -
-- __ReportsYear__ -
-- __ReportsQuarter__ -
-- __UpdateLog__ -
+The following table presents all the tables in the börsdata part of the database together with their respective triggers.
+|Table Name| Trigger | Description | 
+|----------|---------|-------------|
+| instruments | NONE | Stores Nordic instruments and their metadata. Stores name and yahoo symbol of non-Nordic instruments we have made transactions with.
+| Splits | Split adjusts every entry before split date in Prices. | Stores splits carried out on Nordic instruments. |
+| Prices | NONE | Stores daily prices and volume for Nordic instruments. |
+| ReportsYear | NONE | Stores yearly reports for Nordic instruments. |
+| ReportsQuarter | NONE | Stores quarterly reports for Nordic instruments. |
+| UpdateLog | NONE | Stores information about updates of börsdata part preformed by the updating system. |
 
-
-## Currencies Database Part
-This part of the database is designed to store exchange rates from the European Central Bank's [API](https://exchangeratesapi.io/).
+## Currency Database Part
+This part of the database is designed to store curerncies and exchange rates from the European Central Bank's [API](https://exchangeratesapi.io/).
 
 ### Tables and triggers
-The following list is of the tables in the currency part of the database. The behavior and usage of each table is also described, this includes triggers.
-- __currencies__ -
-- __ExchangeRates__ -
-- __ExchangeUpdateLog__ -
+The following table presents all the tables in the currency part of the database together with their respective triggers.
+|Table Name| Trigger | Description | 
+|----------|---------|-------------|
+| currencies | NONE | Stores all currencies available through ECB's [API](https://exchangeratesapi.io/) Q4 2020. |
+| ExchangeRates | NONE | Stores daily exchange rates for every currency in currencies table. |
+| ExchangeUpdateLog | NONE | Stores information about updates of currency part preformed by the updating system. |
 
 
 ## Portfolio Database Part
-This part of the database is designed to handle and store transactions made by CCM. All price data in this part of the database is in SEK. Each transaction is done within a portfolio, which needs to be manually inserted into the Portfolios table, either by a direct SQL query or through the API. 
+This part of the database is designed to handle and store transactions made by CCM for portfolios using real money as well as portfolios using fictive money. Note that this part of guldgruvan does not, in any way, replace a broker when it comes to real-money-portfolios. Instead this part is used to track our performance and to be able to easily display our different portfolios' returns on, e.g., a website.
+
+All price data in this part of the database is in SEK. Each transaction is done within a portfolio, which needs to be manually created before the transaction is inserted into the Portfolios table. 
 
 ### Tables and triggers
-The following list is of the tables in the portfolio part of the database. The behavior and usage of each table is also described, this includes triggers.
-- __Holdings__ - Each row defines an active holding. This table is not to be manipulated directly (given that is is not holding of cash instrument). Instead it is manipulated by the triggers defined in the Transactions table. 
-- __Portfolios__ - Each row defines a portfolio. This table can be edited directly. Upon insert a new row will be inserted into Holdings representing the free cash in the portfolio. The identification of the cash holding for each portfolio is done through the relation: `holdingId = -portfolioId`. The amount of cash in the portfolio needs to be set by editing the quantity of this holding, note that the resolution is 0.001 SEK.
-- __PortfoliosUpdateLog__ - Each row concerns some data related to the update of this part of the database. This table should not be edited manually unless debugging work is being done, and if so, be diligent since the update script depends on this table.
-- __Transactions__ - Each row defines a transaction. If shares of an instrument are bought a new entry in the Holdings table will be created. If we are currently holding the instrument that is bought the `startPrice` will be recalculated as the weighted average. If shares are sold `quantity` is decreased by that amount and the value of the transaction added to the cash holding for corresponding portfolio. If all stocks are sold the same course of actions is triggered but the `endDate` is update to `transactionDate` of the transaction. If a new transaction is added buying shares of an already owned, but sold, instrument, a new row in `Holdings` will be inserted.
+|Table Name| Trigger | Description | 
+|----------|---------|-------------|
+| Holdings | NONE | Stores holdings. An active holdings has no end price or end date whilst a non-active has both. This table is not to be manipulated directly (given that is is not holding of cash instrument). Instead it is manipulated by the triggers defined in the Transactions table. |
+| Portfolios | Upon insert a new row will be inserted into Holdings representing the free cash in the portfolio. The identification of the cash holding for each portfolio is done through the relation: `holdingId = -portfolioId`. The amount of cash in the portfolio needs to be set by editing the quantity of this holding, note that the resolution is 0.001 SEK. | Stores portfolios both dev (fictive money) and non-dev (real money). |
+| Transactions | If shares of an instrument are bought a new entry in the Holdings table will be created. If we are currently holding the instrument that is bought the `startPrice` will be recalculated as the weighted average. If shares are sold `quantity` is decreased by that amount and the value of the transaction added to the cash holding for corresponding portfolio. If all stocks are sold the same course of actions is triggered but the `endDate` is update to `transactionDate` of the transaction. If a new transaction is added buying shares of an already owned, but sold, instrument, a new row in `Holdings` will be inserted. | Stores all transactions. |
+| PortfoliosUpdateLog | NONE | Stores information about updates of currency part preformed by the updating system. |
 
 # Available Data in Database
 ## Holdings Table
