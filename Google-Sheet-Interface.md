@@ -1,4 +1,4 @@
-It is possible to interface with the database through the google sheet **SHEET NAME HERE** on the chalmerscap@gmail.com drive. The sheet has two pages; "portföljer" and "transaktioner". The former one is used to interface with the portfolios whilst the other one is used to interface with the transactions. How to use each of these interfaces are described below.
+It is possible to interface with the database through the google sheet **SHEET NAME HERE** on the chalmerscap@gmail.com drive. The sheet has two pages; "portföljer" and "transaktioner". The former one is used to interface with the portfolios whilst the other one is used to interface with the transactions. How to use each of these interfaces are described below. As of writing this the updating system that syncs the interface with guldgruvan is run once every day. For the exact time check the documentation for the updating system.
 
 Note that nothing other than what is described below is to altered in the google sheet document. The updating system is, for example, dependent on the order in which the pages are placed in the bottom action bar, and the column names.
 
