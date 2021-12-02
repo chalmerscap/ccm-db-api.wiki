@@ -11,6 +11,7 @@ Returns a dataframe with figures from an annual report
 	* ```instrument``` [string, yahoo ticker] 
 	* ```year``` [string, format ```'YYYY'```]  Report year<br><br>
 * ```datasets(dataset)```
+Returns a table from the ```datasets``` schema in Guldgruvan
 	* ```dataset``` [string, name of table to fetch from ```datasets``` schema] 
 	
 #### Managing portfolios
