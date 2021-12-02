@@ -10,6 +10,8 @@ Returns a dataframe with daily price data for a ticker
 Returns a dataframe with figures from an annual report
 	* ```instrument``` [string, yahoo ticker] 
 	* ```year``` [string, format ```'YYYY'```]  Report year<br><br>
+*```datasets(dataset)```
+	* ```dataset`` [string, name of table to fetch from ```datasets``` schema] 
 	
 #### Managing portfolios
 * ```portfolios()```
